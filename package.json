@@ -1,6 +1,6 @@
 {
   "name": "@bitfinex/bfx-facs-db-mongo",
-  "version": "2.0.1",
+  "version": "3.0.0",
   "private": false,
   "description": "Bitfinex MongoDB Facility",
   "keywords": [
@@ -31,7 +31,7 @@
   "dependencies": {
     "@bitfinex/bfx-facs-base": "git+https://github.com/bitfinexcom/bfx-facs-base.git#v2.0.0",
     "async": "^3.2.6",
-    "mongodb": "^3.7.3"
+    "mongodb": "^7.10.0"
   },
   "devDependencies": {
     "@bitfinex/lint-js": "^1.1.0",

@@ -3,7 +3,7 @@
 const async = require('async')
 
 const Driver = require('mongodb')
-const { MongoClient, ObjectID } = Driver
+const { MongoClient, ObjectId } = Driver
 
 const Base = require('@bitfinex/bfx-facs-base')
 const { getFormattedURI } = require('./utils')
@@ -56,7 +56,7 @@ class MongoFacility extends Base {
   }
 
   getObjectID (id) {
-    return new ObjectID(id)
+    return new ObjectId(id)
   }
 
   _start (cb) {
@@ -95,11 +95,14 @@ class MongoFacility extends Base {
   _stop (cb) {
     async.series([
       next => { super._stop(next) },
-      next => {
-        this.cli.close()
+      async () => {
+        if (!this.cli) {
+          return
+        }
+
+        await this.cli.close()
         delete this.cli
         delete this.db
-        next()
       }
     ], cb)
   }
