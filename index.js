@@ -3,12 +3,12 @@
 const async = require('async')
 
 const Driver = require('mongodb')
-const { MongoClient, ObjectID } = Driver
+const { MongoClient, ObjectId } = Driver
 
 const Base = require('@bitfinex/bfx-facs-base')
 const { getFormattedURI } = require('./utils')
 
-function client (conf) {
+async function client (conf) {
   let url = (conf.uri)
     ? conf.uri
     : getFormattedURI(conf)
@@ -25,15 +25,15 @@ function client (conf) {
     url += `&authSource=${conf.authSource}`
   }
 
-  return MongoClient.connect(url)
+  const cli = new MongoClient(url)
+  await cli.connect()
+  return cli
 }
 
 /**
  * @typedef {Object} MongoIndex
  * @property {Object} spec
  * @property {Object} opts
- * @property {Object} [flags]
- * @property {Boolean} [flags.forceForeground] Move index creation to foreground
  */
 class MongoFacility extends Base {
   /**
@@ -56,7 +56,7 @@ class MongoFacility extends Base {
   }
 
   getObjectID (id) {
-    return new ObjectID(id)
+    return new ObjectId(id)
   }
 
   _start (cb) {
@@ -85,7 +85,7 @@ class MongoFacility extends Base {
           }
         }
         for (const ix of this.opts.createIndexes) {
-          const opts = { ...(ix.opts || {}), background: !ix?.flags?.forceForeground }
+          const opts = { ...(ix.opts || {}) }
           await this.db.collection(ix.collection).createIndex(ix.spec, opts)
         }
       }
